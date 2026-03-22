@@ -1,5 +1,15 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <cuda_runtime.h>
+
+// Error checking macro
+#define checkCudaErrors(err) __checkCudaErrors(err, __FILE__, __LINE__)
+inline void __checkCudaErrors(cudaError_t err, const char *file, const int line) {
+    if (cudaSuccess != err) {
+        fprintf(stderr, "CUDA error at %s:%d — %s\n", file, line, cudaGetErrorString(err));
+        exit(EXIT_FAILURE);
+    }
+}
 
 // Kernel that prints information about each thread
 __global__ void exploreThreads(int *data, int n) {
@@ -47,7 +57,8 @@ int main() {
     printf("Total threads: 2 * 4 = 8\n\n");
     
     showThreadInfo<<<2, 4>>>();
-    cudaDeviceSynchronize();  // Wait for GPU to finish
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaDeviceSynchronize());
     
     printSeparator();
     
@@ -68,14 +79,19 @@ int main() {
     
     // Allocate and launch
     int *d_data;
-    cudaMalloc(&d_data, n * sizeof(int));
-    
+    checkCudaErrors(cudaMalloc(&d_data, n * sizeof(int)));
+
     exploreThreads<<<blocksPerGrid, threadsPerBlock>>>(d_data, n);
-    cudaDeviceSynchronize();
-    
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaDeviceSynchronize());
+
     // Copy back and verify
     int *h_data = (int*)malloc(n * sizeof(int));
-    cudaMemcpy(h_data, d_data, n * sizeof(int), cudaMemcpyDeviceToHost);
+    if (h_data == NULL) {
+        fprintf(stderr, "Failed to allocate host memory!\n");
+        exit(EXIT_FAILURE);
+    }
+    checkCudaErrors(cudaMemcpy(h_data, d_data, n * sizeof(int), cudaMemcpyDeviceToHost));
     
     printSeparator();
     printf("\n📊 RESULTS - Each thread processed one element:\n\n");
@@ -155,7 +171,7 @@ int main() {
     printSeparator();
     
     // Cleanup
-    cudaFree(d_data);
+    checkCudaErrors(cudaFree(d_data));
     free(h_data);
     
     printf("\n✅ Demonstration complete!\n");

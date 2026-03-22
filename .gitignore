@@ -1,0 +1,15 @@
+# Compiled binaries
+vector_add
+gpu_vs_cpu
+thread_demo
+concepts_demo
+image_2d
+image_patterns
+structured_demo
+
+# Build artifacts
+*.o
+
+# Generated images
+*.pgm
+*.png

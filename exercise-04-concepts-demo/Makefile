@@ -1,7 +1,8 @@
 # Makefile for Exercise 04 - CUDA Concepts Demo
 
 NVCC = nvcc
-NVCCFLAGS = -arch=sm_50
+ARCH ?= sm_50
+NVCCFLAGS = -arch=$(ARCH)
 TARGET = concepts_demo
 SRC = concepts_demo.cu
 

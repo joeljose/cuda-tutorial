@@ -1,7 +1,8 @@
 # Makefile for Exercise 05 - 2D Image Processing
 
 NVCC = nvcc
-NVCCFLAGS = -arch=sm_50
+ARCH ?= sm_50
+NVCCFLAGS = -arch=$(ARCH)
 TARGET = image_2d
 SRC = image_2d.cu
 

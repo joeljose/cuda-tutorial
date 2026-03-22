@@ -2,6 +2,15 @@
 #include <stdlib.h>
 #include <cuda_runtime.h>
 
+// Error checking macro
+#define checkCudaErrors(err) __checkCudaErrors(err, __FILE__, __LINE__)
+inline void __checkCudaErrors(cudaError_t err, const char *file, const int line) {
+    if (cudaSuccess != err) {
+        fprintf(stderr, "CUDA error at %s:%d — %s\n", file, line, cudaGetErrorString(err));
+        exit(EXIT_FAILURE);
+    }
+}
+
 // Kernel that creates a grayscale image where each block has the same value
 __global__ void createBlockImage(unsigned char *image, int width, int height) {
     // Calculate 2D position of this thread
@@ -166,10 +175,14 @@ int main() {
     
     // Allocate host memory
     unsigned char *h_image = (unsigned char*)malloc(imageSize);
-    
+    if (h_image == NULL) {
+        fprintf(stderr, "Failed to allocate host memory!\n");
+        exit(EXIT_FAILURE);
+    }
+
     // Allocate device memory
     unsigned char *d_image;
-    cudaMalloc(&d_image, imageSize);
+    checkCudaErrors(cudaMalloc(&d_image, imageSize));
     
     printf("================================\n");
     printf("Generating images...\n\n");
@@ -177,26 +190,29 @@ int main() {
     // ==================== IMAGE 1: Simple Block Pattern ====================
     printf("1️⃣  Generating simple block pattern...\n");
     createBlockImage<<<blocksPerGrid, threadsPerBlock>>>(d_image, width, height);
-    cudaDeviceSynchronize();
-    
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaDeviceSynchronize());
+
     // Copy back and save
-    cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost);
+    checkCudaErrors(cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost));
     savePGM("image1_blocks.pgm", h_image, width, height);
     
     // ==================== IMAGE 2: Checkerboard Pattern ====================
     printf("\n2️⃣  Generating checkerboard pattern...\n");
     createCheckerboard<<<blocksPerGrid, threadsPerBlock>>>(d_image, width, height);
-    cudaDeviceSynchronize();
-    
-    cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost);
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaDeviceSynchronize());
+
+    checkCudaErrors(cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost));
     savePGM("image2_checkerboard.pgm", h_image, width, height);
     
     // ==================== IMAGE 3: Block Boundaries ====================
     printf("\n3️⃣  Generating blocks with visible boundaries...\n");
     createBlockBoundaries<<<blocksPerGrid, threadsPerBlock>>>(d_image, width, height);
-    cudaDeviceSynchronize();
-    
-    cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost);
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaDeviceSynchronize());
+
+    checkCudaErrors(cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost));
     savePGM("image3_boundaries.pgm", h_image, width, height);
     
     // ==================== Demonstrate Thread Indexing ====================
@@ -227,7 +243,7 @@ int main() {
     printf("    = %d * %d + %d = %d ✓\n", block_y, threadsPerBlock.y, thread_y, pixel_y);
     
     // Cleanup
-    cudaFree(d_image);
+    checkCudaErrors(cudaFree(d_image));
     free(h_image);
     
     printf("\n================================\n");

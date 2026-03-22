@@ -34,7 +34,8 @@ cuda-tutorial/
 ├── exercise-03-thread-demo/ # Thread hierarchy
 ├── exercise-04-concepts-demo/ # Advanced concepts
 ├── exercise-05-image-2d/    # 2D image processing
-└── exercise-06-image-patterns/ # Advanced patterns
+├── exercise-06-image-patterns/ # Advanced patterns
+└── exercise-07-structured-project/ # Production code structure
 ```
 
 ## Exercises
@@ -98,6 +99,16 @@ Advanced image processing techniques:
 - Separable convolutions
 - Multi-pass processing
 - Performance optimization
+
+### [Exercise 07: Structured CUDA Project](exercise-07-structured-project/)
+**Concepts**: Project organization, error handling, multi-file compilation
+
+Organize CUDA code for production:
+- Splitting code across multiple files (headers, kernels, main)
+- Reusable error checking macros (`checkCudaErrors`)
+- Kernel launch error checking (`cudaGetLastError`)
+- `__device__` helper functions
+- Multi-file `nvcc` compilation and linking
 
 ## Quick Start
 

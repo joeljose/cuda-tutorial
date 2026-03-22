@@ -1,16 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Get current username for user-agnostic image naming
-USER_NAME="$(whoami)"
-
-# 1) Image you always run
-IMAGE_NAME="${USER_NAME}/cuda_dev:1.0.0"
-
-# 2) Derive a sane default container name from the image
-#    e.g. "username/cuda_dev:1.0.0" → "username_cuda_dev"
-DEFAULT_CONTAINER_NAME="${IMAGE_NAME%%:*}"
-DEFAULT_CONTAINER_NAME="${DEFAULT_CONTAINER_NAME//\//_}"
+# Load shared config (version, image name, container name)
+source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 
 # 3) Argument parsing: 0 or 1 args allowed
 if [ $# -gt 1 ]; then

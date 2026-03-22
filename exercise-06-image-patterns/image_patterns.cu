@@ -3,6 +3,15 @@
 #include <cuda_runtime.h>
 #include <math.h>
 
+// Error checking macro
+#define checkCudaErrors(err) __checkCudaErrors(err, __FILE__, __LINE__)
+inline void __checkCudaErrors(cudaError_t err, const char *file, const int line) {
+    if (cudaSuccess != err) {
+        fprintf(stderr, "CUDA error at %s:%d — %s\n", file, line, cudaGetErrorString(err));
+        exit(EXIT_FAILURE);
+    }
+}
+
 // Kernel that creates gradient within each block
 __global__ void createBlockGradient(unsigned char *image, int width, int height) {
     int x = blockIdx.x * blockDim.x + threadIdx.x;
@@ -149,8 +158,12 @@ int main() {
     
     // Allocate memory
     unsigned char *h_image = (unsigned char*)malloc(imageSize);
+    if (h_image == NULL) {
+        fprintf(stderr, "Failed to allocate host memory!\n");
+        exit(EXIT_FAILURE);
+    }
     unsigned char *d_image;
-    cudaMalloc(&d_image, imageSize);
+    checkCudaErrors(cudaMalloc(&d_image, imageSize));
     
     printf("Generating images...\n\n");
     
@@ -158,36 +171,40 @@ int main() {
     printf("1. Block gradient pattern\n");
     printf("   Each block has a different base color + internal gradient\n");
     createBlockGradient<<<blocksPerGrid, threadsPerBlock>>>(d_image, width, height);
-    cudaDeviceSynchronize();
-    cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost);
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaDeviceSynchronize());
+    checkCudaErrors(cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost));
     savePGM("pattern1_block_gradient.pgm", h_image, width, height);
-    
+
     // Image 2: Thread ID visualization
     printf("\n2. Thread position gradient\n");
     printf("   Shows threadIdx gradient within each block\n");
     visualizeThreadIds<<<blocksPerGrid, threadsPerBlock>>>(d_image, width, height);
-    cudaDeviceSynchronize();
-    cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost);
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaDeviceSynchronize());
+    checkCudaErrors(cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost));
     savePGM("pattern2_thread_gradient.pgm", h_image, width, height);
-    
+
     // Image 3: Radial pattern
     printf("\n3. Radial pattern within blocks\n");
     printf("   Circular gradient from center of each block\n");
     createRadialPattern<<<blocksPerGrid, threadsPerBlock>>>(d_image, width, height);
-    cudaDeviceSynchronize();
-    cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost);
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaDeviceSynchronize());
+    checkCudaErrors(cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost));
     savePGM("pattern3_radial.pgm", h_image, width, height);
-    
+
     // Image 4: Labeled blocks with crosses
     printf("\n4. Blocks with borders and center markers\n");
     printf("   White borders and black crosses at block centers\n");
     createLabeledBlocks<<<blocksPerGrid, threadsPerBlock>>>(d_image, width, height);
-    cudaDeviceSynchronize();
-    cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost);
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaDeviceSynchronize());
+    checkCudaErrors(cudaMemcpy(h_image, d_image, imageSize, cudaMemcpyDeviceToHost));
     savePGM("pattern4_labeled_blocks.pgm", h_image, width, height);
-    
+
     // Cleanup
-    cudaFree(d_image);
+    checkCudaErrors(cudaFree(d_image));
     free(h_image);
     
     printf("\n╔═══════════════════════════════════════════╗\n");

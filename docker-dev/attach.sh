@@ -1,13 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Get current username for user-agnostic image naming
-USER_NAME="$(whoami)"
-
-# Image name (should match run_docker.sh)
-IMAGE_NAME="${USER_NAME}/cuda_dev:1.0.0"
-DEFAULT_CONTAINER_NAME="${IMAGE_NAME%%:*}"
-DEFAULT_CONTAINER_NAME="${DEFAULT_CONTAINER_NAME//\//_}"
+# Load shared config (version, image name, container name)
+source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 
 # Container name from arg or default
 CONTAINER_NAME="${1:-$DEFAULT_CONTAINER_NAME}"

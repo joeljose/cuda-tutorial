@@ -1,5 +1,15 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <cuda_runtime.h>
+
+// Error checking macro
+#define checkCudaErrors(err) __checkCudaErrors(err, __FILE__, __LINE__)
+inline void __checkCudaErrors(cudaError_t err, const char *file, const int line) {
+    if (cudaSuccess != err) {
+        fprintf(stderr, "CUDA error at %s:%d — %s\n", file, line, cudaGetErrorString(err));
+        exit(EXIT_FAILURE);
+    }
+}
 
 // Kernel that shows which threads are working vs idle
 __global__ void showThreadActivity(int *data, int n) {
@@ -134,7 +144,8 @@ void demonstrate2DLayout() {
     dim3 threads(2, 2);     // 2×2 threads per block
     
     show2D<<<blocks, threads>>>();
-    cudaDeviceSynchronize();
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaDeviceSynchronize());
     
     printf("\nUse 2D layout for images/matrices to make indexing easier!\n");
 }
@@ -161,17 +172,18 @@ void demonstrateSmallArray() {
     printf("Showing first 20 working threads and some idle threads:\n\n");
     
     int *d_data;
-    cudaMalloc(&d_data, n * sizeof(int));
-    
+    checkCudaErrors(cudaMalloc(&d_data, n * sizeof(int)));
+
     showThreadActivity<<<blocks, threadsPerBlock>>>(d_data, n);
-    cudaDeviceSynchronize();
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaDeviceSynchronize());
     
     printf("\nIs this wasteful? Not really!\n");
     printf("- Only %d threads idle (small waste)\n", threadsPerBlock - n);
     printf("- Simpler code (same kernel for any size)\n");
     printf("- Memory transfer dominates time anyway\n");
     
-    cudaFree(d_data);
+    checkCudaErrors(cudaFree(d_data));
 }
 
 void demonstrateWarpExecution() {
@@ -182,13 +194,14 @@ void demonstrateWarpExecution() {
     printf("Block with 256 threads = 8 warps\n\n");
     
     showWarps<<<1, 256>>>();
-    cudaDeviceSynchronize();
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaDeviceSynchronize());
 }
 
 int main() {
     printf("╔════════════════════════════════════════╗\n");
     printf("║  CUDA CONCEPTS - INTERACTIVE DEMOS    ║\n");
-    printf("╔════════════════════════════════════════╝\n");
+    printf("╚════════════════════════════════════════╝\n");
     
     // Demo 1: Ceiling division
     demonstrateCeilingDivision();

@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Get current username for user-agnostic image naming
-USER_NAME="$(whoami)"
-
-# 1) The image you always build
-IMAGE_NAME="${USER_NAME}/cuda_dev:1.0.0"
+# Load shared config (version, image name, container name)
+source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 
 echo "======================================"
 echo "🔧 CUDA Development Environment Builder"

@@ -6,7 +6,8 @@ NVCC = nvcc
 # -arch=sm_50 is for older GPUs (Maxwell architecture)
 # For newer GPUs, use: -arch=sm_60 (Pascal), sm_70 (Volta), sm_75 (Turing),
 #                      sm_80 (Ampere), sm_86 (RTX 30 series), sm_89 (RTX 40 series)
-NVCCFLAGS = -arch=sm_50
+ARCH ?= sm_50
+NVCCFLAGS = -arch=$(ARCH)
 
 # Target executable
 TARGET = vector_add

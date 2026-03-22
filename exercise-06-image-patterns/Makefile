@@ -1,7 +1,8 @@
 # Makefile for Exercise 06 - Image Processing Patterns
 
 NVCC = nvcc
-NVCCFLAGS = -arch=sm_50
+ARCH ?= sm_50
+NVCCFLAGS = -arch=$(ARCH)
 TARGET = image_patterns
 SRC = image_patterns.cu
 

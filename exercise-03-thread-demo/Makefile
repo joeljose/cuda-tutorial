@@ -1,7 +1,8 @@
 # Makefile for Exercise 03 - Thread Hierarchy Demo
 
 NVCC = nvcc
-NVCCFLAGS = -arch=sm_50
+ARCH ?= sm_50
+NVCCFLAGS = -arch=$(ARCH)
 TARGET = thread_demo
 SRC = thread_demo.cu
 

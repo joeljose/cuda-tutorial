@@ -4,7 +4,8 @@
 NVCC = nvcc
 
 # Compiler flags
-NVCCFLAGS = -arch=sm_50
+ARCH ?= sm_50
+NVCCFLAGS = -arch=$(ARCH)
 
 # Target executable
 TARGET = gpu_vs_cpu

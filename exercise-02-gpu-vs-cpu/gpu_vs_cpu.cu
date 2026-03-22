@@ -3,6 +3,15 @@
 #include <time.h>
 #include <cuda_runtime.h>
 
+// Error checking macro
+#define checkCudaErrors(err) __checkCudaErrors(err, __FILE__, __LINE__)
+inline void __checkCudaErrors(cudaError_t err, const char *file, const int line) {
+    if (cudaSuccess != err) {
+        fprintf(stderr, "CUDA error at %s:%d — %s\n", file, line, cudaGetErrorString(err));
+        exit(EXIT_FAILURE);
+    }
+}
+
 // CUDA kernel for vector addition
 __global__ void vectorAddGPU(float *a, float *b, float *c, int n) {
     int index = blockIdx.x * blockDim.x + threadIdx.x;
@@ -32,6 +41,10 @@ int main() {
     float *h_b = (float*)malloc(bytes);
     float *h_c_cpu = (float*)malloc(bytes);
     float *h_c_gpu = (float*)malloc(bytes);
+    if (h_a == NULL || h_b == NULL || h_c_cpu == NULL || h_c_gpu == NULL) {
+        fprintf(stderr, "Failed to allocate host memory!\n");
+        exit(EXIT_FAILURE);
+    }
     
     // Initialize arrays
     printf("Initializing arrays...\n");
@@ -55,45 +68,47 @@ int main() {
     
     // Allocate device memory
     float *d_a, *d_b, *d_c;
-    cudaMalloc(&d_a, bytes);
-    cudaMalloc(&d_b, bytes);
-    cudaMalloc(&d_c, bytes);
-    
+    checkCudaErrors(cudaMalloc(&d_a, bytes));
+    checkCudaErrors(cudaMalloc(&d_b, bytes));
+    checkCudaErrors(cudaMalloc(&d_c, bytes));
+
     // Create CUDA events for timing
     cudaEvent_t start, stop;
-    cudaEventCreate(&start);
-    cudaEventCreate(&stop);
-    
+    checkCudaErrors(cudaEventCreate(&start));
+    checkCudaErrors(cudaEventCreate(&stop));
+
     // Start timing (including memory transfers)
-    cudaEventRecord(start);
-    
+    checkCudaErrors(cudaEventRecord(start));
+
     // Copy to device
-    cudaMemcpy(d_a, h_a, bytes, cudaMemcpyHostToDevice);
-    cudaMemcpy(d_b, h_b, bytes, cudaMemcpyHostToDevice);
+    checkCudaErrors(cudaMemcpy(d_a, h_a, bytes, cudaMemcpyHostToDevice));
+    checkCudaErrors(cudaMemcpy(d_b, h_b, bytes, cudaMemcpyHostToDevice));
     
     // Launch kernel
     int threadsPerBlock = 256;
     int blocksPerGrid = (n + threadsPerBlock - 1) / threadsPerBlock;
     vectorAddGPU<<<blocksPerGrid, threadsPerBlock>>>(d_a, d_b, d_c, n);
-    
+    checkCudaErrors(cudaGetLastError());
+
     // Copy result back
-    cudaMemcpy(h_c_gpu, d_c, bytes, cudaMemcpyDeviceToHost);
-    
-    cudaEventRecord(stop);
-    cudaEventSynchronize(stop);
-    
+    checkCudaErrors(cudaMemcpy(h_c_gpu, d_c, bytes, cudaMemcpyDeviceToHost));
+
+    checkCudaErrors(cudaEventRecord(stop));
+    checkCudaErrors(cudaEventSynchronize(stop));
+
     float gpu_time_total = 0;
-    cudaEventElapsedTime(&gpu_time_total, start, stop);
+    checkCudaErrors(cudaEventElapsedTime(&gpu_time_total, start, stop));
     printf("GPU Time (including transfers): %.3f ms\n", gpu_time_total);
     
     // Now time just the kernel execution
-    cudaEventRecord(start);
+    checkCudaErrors(cudaEventRecord(start));
     vectorAddGPU<<<blocksPerGrid, threadsPerBlock>>>(d_a, d_b, d_c, n);
-    cudaEventRecord(stop);
-    cudaEventSynchronize(stop);
-    
+    checkCudaErrors(cudaGetLastError());
+    checkCudaErrors(cudaEventRecord(stop));
+    checkCudaErrors(cudaEventSynchronize(stop));
+
     float gpu_kernel_time = 0;
-    cudaEventElapsedTime(&gpu_kernel_time, start, stop);
+    checkCudaErrors(cudaEventElapsedTime(&gpu_kernel_time, start, stop));
     printf("GPU Kernel Time (computation only): %.3f ms\n", gpu_kernel_time);
     
     // ==================== VERIFICATION ====================
@@ -133,15 +148,15 @@ int main() {
     printf("\nGPU Throughput: %.2f billion elements/second\n", elements_per_sec_gpu);
     
     // ==================== CLEANUP ====================
-    cudaFree(d_a);
-    cudaFree(d_b);
-    cudaFree(d_c);
+    checkCudaErrors(cudaFree(d_a));
+    checkCudaErrors(cudaFree(d_b));
+    checkCudaErrors(cudaFree(d_c));
     free(h_a);
     free(h_b);
     free(h_c_cpu);
     free(h_c_gpu);
-    cudaEventDestroy(start);
-    cudaEventDestroy(stop);
+    checkCudaErrors(cudaEventDestroy(start));
+    checkCudaErrors(cudaEventDestroy(stop));
     
     return 0;
 }
