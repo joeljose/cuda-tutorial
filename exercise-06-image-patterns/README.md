@@ -105,10 +105,11 @@ Each pass is a separate kernel launch.
 ./run.sh
 ```
 
-Output files may include:
-- `blur.pgm` - Blurred image
-- `edges.pgm` - Edge detection result
-- `sharpen.pgm` - Sharpened image
+Output files:
+- `pattern1_block_gradient.pgm` - Each block has a different base color + internal gradient
+- `pattern2_thread_gradient.pgm` - threadIdx gradient within each block
+- `pattern3_radial.pgm` - Circular gradient from center of each block
+- `pattern4_labeled_blocks.pgm` - Blocks with white borders and center markers
 
 ## Performance Optimization
 
@@ -164,16 +165,6 @@ Output files may include:
 - Separable filters save computation
 - GPU can process high-resolution images in real-time
 
-## Congratulations!
+## Next Steps
 
-You've completed the CUDA Programming Tutorial! You now understand:
-- Basic CUDA programming model
-- Memory management and optimization
-- Thread hierarchy and synchronization
-- Real-world GPU-accelerated applications
-
-Continue learning by exploring:
-- CUDA libraries: cuBLAS, cuFFT, cuDNN
-- Advanced optimizations: warp-level primitives, tensor cores
-- Multi-GPU programming
-- CUDA + Deep Learning frameworks
+[Exercise 07: Structured CUDA Project](../exercise-07-structured-project/) — Learn how to organize CUDA code for production use with multiple files, reusable error checking, and clean separation of concerns.

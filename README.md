@@ -4,7 +4,7 @@ A hands-on tutorial for learning CUDA programming through practical exercises. T
 
 ## Overview
 
-This tutorial teaches GPU programming with NVIDIA CUDA through 6 progressive exercises. Each exercise includes:
+This tutorial teaches GPU programming with NVIDIA CUDA through 7 progressive exercises. Each exercise includes:
 - Complete, runnable CUDA code
 - Dedicated Makefile
 - Build and run scripts
@@ -168,7 +168,7 @@ make clean
 
 **Recommended order**:
 1. Start with Exercise 01 (basics)
-2. Progress sequentially through Exercise 06
+2. Progress sequentially through Exercise 07
 3. Experiment with modifications in each exercise
 4. Try the suggested experiments in each README
 
@@ -200,7 +200,13 @@ nvidia-smi
 Each Makefile specifies compute capability:
 
 ```makefile
-NVCCFLAGS = -arch=sm_50  # Change this for your GPU
+ARCH ?= sm_50
+NVCCFLAGS = -arch=$(ARCH)
+```
+
+Override on the command line:
+```bash
+make ARCH=sm_89  # For your specific GPU
 ```
 
 Common architectures:

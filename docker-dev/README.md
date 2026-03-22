@@ -42,7 +42,7 @@ cd docker-dev
 ./build_docker.sh
 ```
 
-This creates an image named `<username>/cuda-dev-tutorial:1.0.0` with a user matching your system user.
+This creates an image named `<username>/cuda_dev:1.0.0` with a user matching your system user.
 
 ### 2. Run the Container
 
@@ -109,19 +109,19 @@ docker ps
 ### Stop the Container
 
 ```bash
-docker stop <username>_cuda-dev-tutorial
+docker stop <username>_cuda_dev
 ```
 
 ### Remove the Container
 
 ```bash
-docker rm <username>_cuda-dev-tutorial
+docker rm <username>_cuda_dev
 ```
 
 ### Remove the Image
 
 ```bash
-docker rmi <username>/cuda-dev-tutorial:1.0.0
+docker rmi <username>/cuda_dev:1.0.0
 ```
 
 ### Complete Rebuild

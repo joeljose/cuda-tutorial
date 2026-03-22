@@ -187,7 +187,7 @@ GPU: NVIDIA GeForce RTX XXXX
    - Add a `__device__` function, kernel, launch function, and verify function
    - Call it from `main.cu` — notice how each layer needs a small addition
 
-2. **Reuse `cuda_utils.h`**: Copy it to exercise-01 and wrap the CUDA calls
+2. **Reuse `cuda_utils.h`**: Use it in a new project of your own
    - See how the same utility works across different programs
 
 3. **Add timing**: Use CUDA events (from exercise-02) as a reusable utility
@@ -196,27 +196,28 @@ GPU: NVIDIA GeForce RTX XXXX
 4. **Break `vector_ops` further**: What if you had 20 different operations?
    - Consider: `multiply_ops.cu`, `add_ops.cu`, `reduce_ops.cu`
 
-## Comparison: Before and After
+## Comparison: Inline vs Structured
 
-**Before (exercise-01 style):**
+**Inline style (exercises 01-06):**
 ```cpp
 int main() {
-    float *h_a = (float*)malloc(bytes);     // No NULL check
-    cudaMalloc(&d_a, bytes);                 // No error check
-    cudaMemcpy(d_a, h_a, bytes, ...);       // Silent failure possible
-    kernel<<<blocks, threads>>>(args);       // No launch check
-    // ... 80+ more lines in main
+    float *h_a = (float*)malloc(bytes);
+    checkCudaErrors(cudaMalloc(&d_a, bytes));
+    checkCudaErrors(cudaMemcpy(d_a, h_a, bytes, ...));
+    kernel<<<blocks, threads>>>(args);
+    checkCudaErrors(cudaGetLastError());
+    // ... entire program flow in one function
 }
 ```
 
-**After (this exercise):**
+**Structured style (this exercise):**
 ```cpp
 int main() {
     auto [h_A, h_B, h_C] = allocateHostMemory(n);    // NULL checked
     auto [d_A, d_B, d_C] = allocateDeviceMemory(n);   // Error checked
     copyToDevice(h_A, h_B, d_A, d_B, n);              // Error checked
     launchVectorMultiply(d_A, d_B, d_C, n);            // Launch checked
-    // Clean, safe, reusable
+    // Clean, reusable, each function has a single responsibility
 }
 ```
 
@@ -229,6 +230,17 @@ int main() {
 - **Multi-file compilation** speeds up builds and enables code reuse
 - **Start simple, refactor when needed** — don't over-engineer from day one
 
-## Next Steps
+## Congratulations!
 
-Take `cuda_utils.h` back to exercises 01-06 and add error checking to those programs. You'll appreciate the safety net!
+You've completed the CUDA Programming Tutorial! You now understand:
+- Basic CUDA programming model
+- Memory management and optimization
+- Thread hierarchy and synchronization
+- Real-world GPU-accelerated image processing
+- Production code organization and error handling
+
+Continue learning by exploring:
+- CUDA libraries: cuBLAS, cuFFT, cuDNN
+- Advanced optimizations: warp-level primitives, tensor cores
+- Multi-GPU programming
+- CUDA + Deep Learning frameworks
